@@ -24,27 +24,6 @@ Install directly from GitHub via npm:
 npm install --save liamfiddler/return-to-last-page
 ```
 
-## How It Works 🔄
-
-Here is the flow of how the library decides when to show the prompt:
-
-```mermaid
-flowchart TD
-    Start([User Enters Site]) --> CheckStorage{Has stored data?}
-    CheckStorage -- No --> StoreCurrent[Store current URL]
-    CheckStorage -- Yes --> CompareURLs{Is stored URL pathname same as current URL pathname?}
-    
-    CompareURLs -- Yes --> StoreCurrent
-    CompareURLs -- No --> ShowDialog[Show 'Return to Last Page' Dialog]
-    
-    ShowDialog --> UserAction{User Choice}
-    UserAction -- Click 'Yes' --> Navigate[Navigate to stored URL]
-    UserAction -- Click 'No' --> StoreCurrent
-    
-    StoreCurrent --> Listen[Listen for Page Changes/Unload]
-    Listen --> UpdateStore[Update stored URL]
-```
-
 ## Usage 🚀
 
 ### Basic Setup
@@ -96,3 +75,24 @@ Returns the singleton instance of the class.
 | `beforeShow` | `function(data, dialog)` | Callback executed *before* `dialog.show()` is called. Use this to modify DOM content. |
 | `onShow` | `function(data, dialog)` | Callback executed *after* `dialog.show()` is called. |
 | `data` | `object` | Getter/Setter for the raw storage object `{ url, title, timestamp }`. |
+
+## How It Works 🔄
+
+Here is the flow of how the library decides when to show the prompt:
+
+```mermaid
+flowchart TD
+    Start([User Enters Site]) --> CheckStorage{Has stored data?}
+    CheckStorage -- No --> StoreCurrent[Store current URL]
+    CheckStorage -- Yes --> CompareURLs{Is stored URL pathname same as current URL pathname?}
+    
+    CompareURLs -- Yes --> StoreCurrent
+    CompareURLs -- No --> ShowDialog[Show 'Return to Last Page' Dialog]
+    
+    ShowDialog --> UserAction{User Choice}
+    UserAction -- Click 'Yes' --> Navigate[Navigate to stored URL]
+    UserAction -- Click 'No' --> StoreCurrent
+    
+    StoreCurrent --> Listen[Listen for Page Changes/Unload]
+    Listen --> UpdateStore[Update stored URL]
+```
