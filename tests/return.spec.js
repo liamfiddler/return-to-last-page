@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+import { test, expect } from '@playwright/test';
 
 test.describe('ReturnToLastPage', () => {
 	// Use localhost URLs served by the webServer in playwright.config.js
