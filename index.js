@@ -1,9 +1,7 @@
 // @ts-check
 
 /**
- * @fileoverview
- * @module ReturnToLastPage
- * @description A class that allows you to save the last visited page and show a toast dialog to return to it.
+ * @module return-to-last-page
  */
 
 /**
@@ -14,6 +12,9 @@
  * @property {number} timestamp - The timestamp when the page was visited.
  */
 
+/**
+ * A class that allows you to save the last visited page and show a dialog to return to it.
+ */
 export default class ReturnToLastPage {
 	/** @type {ReturnToLastPage|null} */
 	// Private static property to hold the single instance
@@ -30,7 +31,7 @@ export default class ReturnToLastPage {
 
 	/**
 	 * Creates an instance of ReturnToLastPage.
-	 * @param {string?} storageKey - The key to use for localStorage.
+	 * @param {string} [storageKey] - The key to use for localStorage.
 	 */
 	constructor(storageKey) {
 		if (ReturnToLastPage.#instance) {
@@ -40,12 +41,12 @@ export default class ReturnToLastPage {
 		ReturnToLastPage.#instance = this;
 		this.#storageKey = storageKey || this.#storageKey;
 		this.#addEventListeners();
-		this.checkUrl();
+		this.maybeShowPrompt();
 	}
 
 	/**
 	 * Static method to get the single instance.
-	 * @param {string?} storageKey - The key to use for localStorage.
+	 * @param {string} [storageKey] - The key to use for localStorage.
 	 * @returns {ReturnToLastPage}
 	 */
 	static getInstance(storageKey) {
@@ -104,27 +105,43 @@ export default class ReturnToLastPage {
 	/**
 	 * Check if the user is returning to the site and should be prompted.
 	 */
-	checkUrl() {
-		// Run asynchronously to not block rendering
-		setTimeout(() => {
+	maybeShowPrompt() {
+		const callbackFn = () => {
 			if (this.data && this.data.url) {
 				const lastUrl = new URL(this.data.url);
+				const referrer = document.referrer;
+
+				// Don't show the prompt if you arrived on this page from the same site
+				if (referrer) {
+					const referrerHost = new URL(referrer).hostname;
+					if (referrerHost === lastUrl.hostname) {
+						return;
+					}
+				}
 
 				if (lastUrl.pathname !== window.location.pathname) {
 					this.#showPrompt();
 				}
 			}
-		}, 0);
+		};
+
+		// Avoid blocking the browser
+		if ('requestIdleCallback' in window) {
+			requestIdleCallback(callbackFn, { timeout: 2000 });
+		} else {
+			requestAnimationFrame(callbackFn);
+		}
 	}
 
 	/**
-	 * Show the toast dialog.
+	 * Show the dialog.
 	 */
 	#showPrompt() {
 		if (!this.data) return;
 
 		// Create the dialog
 		const dialog = document.createElement('dialog');
+		dialog.classList.add('return-to-last-page');
 		dialog.innerHTML = `
             <p>You were previously on another page. Do you want to pick up where you left off?</p>
             <form method="get" action="${this.data.url}">

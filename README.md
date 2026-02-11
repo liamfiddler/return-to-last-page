@@ -8,13 +8,13 @@ Perfect for documentation sites, long-form content, or web applications where us
 
 ## Features ✨
 
-*   **Singleton Pattern**: Ensure only one instance runs per page.
-*   **Automatic Tracking**: Uses `localStorage` to persist state across sessions.
-*   **Smart Detection**: Only prompts when the user lands on a *different* page than the one they left.
-*   **Customizable**: Hook into `beforeShow` and `onShow` events for custom behavior.
-*   **Zero Dependencies**: Pure Vanilla JS.
-*   **TypeScript Support**: Includes type definitions for better developer experience.
-*   **MIT License**: Free to use, modify, and distribute.
+- **Singleton Pattern**: Ensure only one instance runs per page.
+- **Automatic Tracking**: Uses `localStorage` to persist state across sessions.
+- **Smart Detection**: Only prompts when the user lands on a _different_ page than the one they left.
+- **Customizable**: Hook into `beforeShow` and `onShow` events for custom behavior.
+- **Zero Dependencies**: Pure Vanilla JS.
+- **TypeScript Support**: Includes type definitions for better developer experience.
+- **MIT License**: Free to use, modify, and distribute.
 
 ## Installation 📦
 
@@ -49,32 +49,48 @@ const tracker = ReturnToLastPage.getInstance('my-app-session');
 
 // Customize the dialog content before it shows
 tracker.beforeShow = (data, dialog) => {
-    const p = dialog.querySelector('p');
-    p.textContent = `Welcome back! You were reading "${data.title}". Return?`;
-    
-    // Add custom styling
-    dialog.style.border = '2px solid #646cff';
+	const p = dialog.querySelector('p');
+	p.textContent = `Welcome back! You were reading "${data.title}". Return?`;
+
+	// Add custom styling
+	dialog.style.border = '2px solid #646cff';
 };
 
 // Add logging when shown
 tracker.onShow = (data, dialog) => {
-    console.log('Prompt displayed for url:', data.url);
+	console.log('Prompt displayed for url:', data.url);
 };
+```
+
+### Styling
+
+By default the dialog is not styled, so you will need to either a) import the default styles, and/or b) create/override with your own styles.
+
+```css
+/* Import the default styles from the package */
+@import 'return-to-last-page/default.css';
+
+/* And/or create/override with your own styles */
+.return-to-last-page {
+	border: 2px solid #646cff;
+}
 ```
 
 ## API Reference 📚
 
 ### `ReturnToLastPage.getInstance(storageKey?)`
+
 Returns the singleton instance of the class.
-- **storageKey** *(optional)*: String. The key used in `localStorage`. Defaults to `'return-to-last-page'`.
+
+- **storageKey** _(optional)_: String. The key used in `localStorage`. Defaults to `'return-to-last-page'`.
 
 ### Instance Properties
 
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `beforeShow` | `function(data, dialog)` | Callback executed *before* `dialog.show()` is called. Use this to modify DOM content. |
-| `onShow` | `function(data, dialog)` | Callback executed *after* `dialog.show()` is called. |
-| `data` | `object` | Getter/Setter for the raw storage object `{ url, title, timestamp }`. |
+| Property     | Type                     | Description                                                                           |
+| :----------- | :----------------------- | :------------------------------------------------------------------------------------ |
+| `beforeShow` | `function(data, dialog)` | Callback executed _before_ `dialog.show()` is called. Use this to modify DOM content. |
+| `onShow`     | `function(data, dialog)` | Callback executed _after_ `dialog.show()` is called.                                  |
+| `data`       | `object`                 | Getter/Setter for the raw storage object `{ url, title, timestamp }`.                 |
 
 ## How It Works 🔄
 
@@ -85,14 +101,14 @@ flowchart TD
     Start([User Enters Site]) --> CheckStorage{Has stored data?}
     CheckStorage -- No --> StoreCurrent[Store current URL]
     CheckStorage -- Yes --> CompareURLs{Is stored URL pathname same as current URL pathname?}
-    
+
     CompareURLs -- Yes --> StoreCurrent
     CompareURLs -- No --> ShowDialog[Show 'Return to Last Page' Dialog]
-    
+
     ShowDialog --> UserAction{User Choice}
     UserAction -- Click 'Yes' --> Navigate[Navigate to stored URL]
     UserAction -- Click 'No' --> StoreCurrent
-    
+
     StoreCurrent --> Listen[Listen for Page Changes/Unload]
     Listen --> UpdateStore[Update stored URL]
 ```
